@@ -123,6 +123,9 @@ jobs:
           poetry run python manage.py tailwind install
           poetry run python manage.py tailwind build
 
+      - name: Collect static files
+        run: poetry run python manage.py collectstatic --noinput
+
       - name: Start Django server
         run: |
           nohup poetry run python manage.py runserver 127.0.0.1:8000 > /tmp/django.log 2>&1 &
