@@ -13,40 +13,23 @@
 - `minimumReleaseAge` of 3 days
 - lint/test/e2e updates grouped for patch releases
 
-Auto-merge is **disabled by default**. This is intentional: Coolify deploys
-`main` automatically, so auto-merge may only be enabled after branch protection
-requires the CI checks.
+Auto-merge is enabled for low-risk updates with `"automerge": true` and
+`"platformAutomerge": true`. This relies on branch protection on `main`
+requiring all CI checks; Coolify deploys `main` automatically.
 
-## One-time setup (repo admin)
+Auto-merged: patch and digest updates, grouped patch dependencies, lockfile
+maintenance and GitHub Actions patch/minor updates. Kept manual: major updates
+(also require Dependency Dashboard approval), Django minor updates and Docker
+base image major/minor updates.
 
-1. Install the Renovate GitHub App for `glanzel/planomat`:
+## One-time setup (repo admin, already configured)
+
+1. Renovate GitHub App is installed for `glanzel/planomat`:
    https://github.com/apps/renovate
-2. In GitHub: Settings -> Branches -> protect `main` and require these status
-   checks:
+2. `main` is protected in GitHub with these required status checks:
    - `Django checks, tests and frontend build`
    - `Docker build and smoke test`
    - `Playwright E2E`
-3. Only after branch protection is active, enable auto-merge for low-risk
-   updates in `renovate.json` (replace `"automerge": false` at the top level):
-
-```json
-"automerge": true,
-"platformAutomerge": true,
-```
-
-Keep major updates manual via:
-
-```json
-{
-  "matchUpdateTypes": ["major"],
-  "automerge": false,
-  "dependencyDashboardApproval": true
-}
-```
-
-Recommended auto-merge scope: patch updates, digest updates, grouped patch
-dependencies, lockfile maintenance and GitHub Actions patch/minor updates.
-Django minor updates, framework majors and base image changes stay manual.
 
 ## CI checks
 
