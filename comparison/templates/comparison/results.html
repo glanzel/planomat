@@ -4,12 +4,12 @@
 <div class="max-w-3xl mx-auto">
     <h1 class="text-3xl font-bold mb-8">Vergleichsergebnisse</h1>
     
-    <div class="space-y-6">
+    <div class="space-y-6" data-testid="results">
         {% for result in results %}
-        <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="bg-white rounded-lg shadow-md p-6" data-testid="result-item">
             <div class="flex justify-between items-center mb-3">
-                <h2 class="text-xl font-semibold">{{ result.economic.name }}</h2>
-                <span class="text-blue-600 font-medium">{{ result.percentage }}%</span>
+                <h2 class="text-xl font-semibold" data-testid="result-name">{{ result.economic.name }}</h2>
+                <span class="text-blue-600 font-medium" data-testid="result-percentage">{{ result.percentage }}%</span>
             </div>
             
             <div class="w-full bg-gray-200 rounded-full h-2.5">

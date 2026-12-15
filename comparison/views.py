@@ -1,9 +1,13 @@
 import uuid
 from django.shortcuts import render, redirect
 from django.views.generic import ListView, DetailView
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.views.decorators.http import require_http_methods
 from .models import Question, Answer, Economic, UserAnswer
+
+
+def healthz(request):
+    return HttpResponse("ok", content_type="text/plain")
 
 
 class QuestionListView(ListView):
@@ -78,8 +82,6 @@ def results_view(request):
     
     # Sort results by percentage descending
     results.sort(key=lambda x: x['percentage'], reverse=True)
-    
-    print(results)
     
     return render(request, 'comparison/results.html', {'layout': layout(request),
         'results': results

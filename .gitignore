@@ -1,3 +1,8 @@
+# Playwright
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -172,3 +177,6 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# playwright-cli
+.playwright-cli/
