@@ -5,12 +5,13 @@
     ":dependencyDashboard",
     ":timezone(Europe/Berlin)"
   ],
-  "description": "Renovate configuration for planomat. Auto-merge is intentionally disabled until CI and branch protection on main are in place; see docs/renovate.md.",
+  "description": "Renovate configuration for planomat. Auto-merge is enabled for low-risk updates and relies on required CI checks and branch protection on main; see docs/renovate.md.",
   "schedule": ["before 6am on monday"],
   "prConcurrentLimit": 3,
   "labels": ["dependencies"],
   "minimumReleaseAge": "3 days",
-  "automerge": false,
+  "automerge": true,
+  "platformAutomerge": true,
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": ["before 6am on the first day of the month"]
@@ -26,14 +27,24 @@
       "automerge": false
     },
     {
+      "matchManagers": ["dockerfile"],
+      "matchUpdateTypes": ["major", "minor"],
+      "automerge": false
+    },
+    {
+      "matchPackageNames": ["django"],
+      "matchUpdateTypes": ["major", "minor"],
+      "automerge": false
+    },
+    {
       "matchManagers": ["poetry", "npm"],
       "matchUpdateTypes": ["patch"],
       "groupName": "patch dependencies"
     },
     {
-      "matchManagers": ["dockerfile"],
-      "matchUpdateTypes": ["major"],
-      "automerge": false
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "groupName": "GitHub Actions"
     }
   ]
 }
