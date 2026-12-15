@@ -1,18 +1,20 @@
-<div class="max-w-3xl mx-auto" id="the-question" hx-push-url="true">
+<div class="max-w-3xl mx-auto" id="the-question" data-testid="question-card" data-question-nr="{{ nr }}" hx-push-url="true">
     <h1 class="text-3xl font-bold mb-8">Frage {{ nr }}</h1>
     
     <div class="bg-white rounded-lg p-6 my-4">
         <form class="the-question-form" 
+              data-testid="question-form"
               hx-post="{% url 'comparison:save_poll' nr %}">
             {% csrf_token %}
             <input type="hidden" name="question_id" value="{{ question.id }}">
             
-            <h2 class="text-xl font-semibold mb-4">{{ question.text }}</h2>
+            <h2 class="text-xl font-semibold mb-4" data-testid="question-title">{{ question.text }}</h2>
             
             <div class="grid grid-cols-3 gap-2">
                 <button type="submit" 
                         name="answer"
                         value="agree"
+                        data-testid="answer-agree"
                         class="flex items-center justify-center p-2 rounded border border-blue-200 {% if answer and answer.answer == 'agree' %}bg-blue-300{% endif %} hover:bg-blue-50 transition-colors">
                     <span class="text-blue-600 font-medium">Ja</span>
                 </button>
@@ -20,6 +22,7 @@
                 <button type="submit" 
                         name="answer"
                         value="neutral"
+                        data-testid="answer-neutral"
                         class="flex items-center justify-center p-2 rounded border border-gray-200 {% if answer and answer.answer == 'neutral' %}bg-gray-300{% endif %} hover:bg-gray-100 transition-colors">
                     <span class="text-gray-600">Neutral</span>
                 </button>
@@ -27,6 +30,7 @@
                 <button type="submit" 
                         name="answer"
                         value="disagree"
+                        data-testid="answer-disagree"
                         class="flex items-center justify-center p-2 rounded border border-red-200 {% if answer and answer.answer == 'disagree' %}bg-red-300{% endif %} hover:bg-red-50 transition-colors">
                     <span class="text-red-600 font-medium">Nein</span>
                 </button>
@@ -36,6 +40,7 @@
     <div class="flex justify-between mt-8">
         {% if nr > 0 %}
         <button id="prev-question" 
+                data-testid="prev-question"
                 class="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
                 hx-get="{% url 'comparison:poll' nr|add:-1 %}"
                 >
@@ -43,6 +48,7 @@
         </button>
         {% endif %}
         <button id="next-question" 
+                data-testid="next-question"
                 class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
                 hx-get="{% url 'comparison:poll' nr|add:1 %}">
             Weiter

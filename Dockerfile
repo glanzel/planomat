@@ -12,7 +12,8 @@ WORKDIR /app
 
 
 # Install dependencies
-RUN python3 -m pip install poetry
+ARG POETRY_VERSION=2.5.3
+RUN python3 -m pip install "poetry==${POETRY_VERSION}"
 COPY pyproject.toml poetry.lock* /app/
 RUN poetry install --no-root
 

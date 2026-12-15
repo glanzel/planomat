@@ -1,0 +1,12 @@
+{
+  "name": "planomat-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playwright E2E tests for planomat",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}

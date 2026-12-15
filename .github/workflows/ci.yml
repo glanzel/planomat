@@ -1,0 +1,156 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  POETRY_VERSION: "2.5.3"
+  SECRET_KEY: "ci-test-secret-key"
+  DEBUG: "False"
+  ALLOWED_HOSTS: "localhost,127.0.0.1"
+
+jobs:
+  test:
+    name: Django checks, tests and frontend build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Poetry
+        run: python -m pip install "poetry==${POETRY_VERSION}"
+
+      - name: Install Python dependencies
+        run: poetry install --no-root
+
+      - name: Prepare environment file
+        run: cp data/.env.template data/.env
+
+      - name: Django system check
+        run: poetry run python manage.py check
+
+      - name: Check migrations are complete
+        run: poetry run python manage.py makemigrations --check --dry-run
+
+      - name: Run Django tests
+        run: poetry run python manage.py test
+
+      - name: Build Tailwind CSS
+        run: |
+          poetry run python manage.py tailwind install
+          poetry run python manage.py tailwind build
+
+      - name: Collect static files
+        run: poetry run python manage.py collectstatic --noinput
+
+  docker:
+    name: Docker build and smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t planomat:test .
+
+      - name: Start container and check health
+        run: |
+          docker run -d --name planomat-test -p 8000:8000 \
+            -e SECRET_KEY=ci-test-secret-key \
+            -e DEBUG=False \
+            -e ALLOWED_HOSTS=localhost,127.0.0.1 \
+            planomat:test
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8000/healthz; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs planomat-test
+          exit 1
+
+      - name: Check start page
+        run: curl -fsSL http://localhost:8000/ > /dev/null
+
+      - name: Stop container
+        if: always()
+        run: docker rm -f planomat-test || true
+
+  e2e:
+    name: Playwright E2E
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Poetry
+        run: python -m pip install "poetry==${POETRY_VERSION}"
+
+      - name: Install Python dependencies
+        run: poetry install --no-root
+
+      - name: Prepare environment and database
+        run: |
+          cp data/.env.template data/.env
+          poetry run python manage.py migrate
+          poetry run python manage.py seed_e2e_data
+
+      - name: Build Tailwind CSS
+        run: |
+          poetry run python manage.py tailwind install
+          poetry run python manage.py tailwind build
+
+      - name: Start Django server
+        run: |
+          nohup poetry run python manage.py runserver 127.0.0.1:8000 > /tmp/django.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/healthz; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/django.log
+          exit 1
+
+      - name: Install E2E dependencies
+        working-directory: e2e
+        run: npm ci
+
+      - name: Install Playwright browser
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        working-directory: e2e
+        run: npm test
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          retention-days: 7
